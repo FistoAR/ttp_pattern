@@ -325,6 +325,38 @@ async function initCategoryAccordion() {
   }
 }
 
+// ================== EXPORT ==================
+ 
+const exportBtn = document.getElementById("exportBtn");
+const exportFormat = document.getElementById("exportFormat");
+ 
+exportBtn.addEventListener("click", async () => {
+  const format = exportFormat.value;
+  const modelName = mainModelTitle.textContent.replace(/\s+/g, "_");
+ 
+  if (!mainViewer) return;
+ 
+  try {
+    const dataUrl = await mainViewer.toDataURL();
+    if (format === "pdf") {
+      const { jsPDF } = window.jspdf;
+      const pdf = new jsPDF({ orientation: "landscape" });
+      const imgProps = pdf.getImageProperties(dataUrl);
+      const pdfWidth = pdf.internal.pageSize.getWidth();
+      const pdfHeight = (imgProps.height * pdfWidth) / imgProps.width;
+      pdf.addImage(dataUrl, "PNG", 0, 0, pdfWidth, pdfHeight);
+      pdf.save(`${modelName}.pdf`);
+    } else {
+      const link = document.createElement("a");
+      link.href = dataUrl;
+      link.download = `${modelName}.${format}`;
+      link.click();
+    }
+  } catch (err) {
+    console.error("Export failed:", err);
+  }
+});
+
 
 /********** PATTERN CYCLE **********/
 function startPatternCycle(patternUrls = [], interval = 4000) {
